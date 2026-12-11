@@ -40,6 +40,8 @@ Every attachment version is kept and every change is logged (who, what, when). M
 
 **Resume and employment verification:** employees upload a resume and list previous employers (employer, job title, phone, dates, full-time / part-time) during onboarding, or confirm they have none. On the employee's file, the agency records each verification: the person spoken to (name, title, phone), the dates and full-time / part-time status confirmed, the date verified, the outcome (verified, unable to verify, discrepancy) and notes; the database records who verified it. Onboarding cannot be approved until the resume is uploaded and every employer has an outcome.
 
+**Initial orientation:** a default list of 42 orientation topics applies to every agency (BC HR admins manage it); each agency can switch off defaults that do not apply and add its own on the **Orientation** page. Employees tick each topic as it is covered and sign; the trainer or manager countersigns on the employee's file. Onboarding cannot be approved without both signatures.
+
 **Mandatory screenings:** background check, drug screen, TB, measles and rubella are required for every employee. Employees see a **Required screenings** checklist on their dashboard and a **Background check & screenings** page; managers and BC HR see everyone's status on the **Screenings** page. Onboarding cannot be approved until all are cleared.
 
 **Training:**
@@ -56,7 +58,7 @@ Every attachment version is kept and every change is logged (who, what, when). M
 
 | File | What it is |
 |---|---|
-| `index.html`, `app.js`, `onboarding.js`, `positions.js`, `health.js`, `employment.js`, `compliance.js`, `training.js`, `people.js`, `styles.css` | The portal |
+| `index.html`, `app.js`, `onboarding.js`, `positions.js`, `health.js`, `employment.js`, `orientation.js`, `compliance.js`, `training.js`, `people.js`, `styles.css` | The portal |
 | `config.js` | Supabase project URL and publishable key |
 | `supabase/schema.sql` | Step 1 database setup |
 | `supabase/002_onboarding.sql` | Step 2 database setup (roles, onboarding, encryption) |
@@ -68,6 +70,7 @@ Every attachment version is kept and every change is logged (who, what, when). M
 | `supabase/008_rubella.sql` | Step 8: adds rubella |
 | `supabase/009_background_checks.sql` | Step 9: separates the background check from drug screening |
 | `supabase/010_employment_history.sql` | Step 10: resume, work history and employment verification |
+| `supabase/011_orientation.sql` | Step 11: orientation checklist and sign-off |
 | `supabase/functions/invite-user/index.ts` | Server function that creates logins |
 | `brand/` | Logo files |
 
@@ -91,7 +94,7 @@ Every attachment version is kept and every change is logged (who, what, when). M
 
 ## Upgrade: employee onboarding (run once)
 
-1. **Database.** In **SQL Editor → New query**, paste all of `supabase/002_onboarding.sql` and click **Run**. Existing client users become **managers**. Then do the same with `supabase/003_agency_compliance.sql`, then `supabase/004_training.sql`. Run them in that order, each once. Optionally run `supabase/005_training_library.sql` afterwards to add the starter training library (created inactive for review). Then run `supabase/006_positions_drug_screening.sql`, then `supabase/007_health_screening.sql`, then `supabase/008_rubella.sql`, then `supabase/009_background_checks.sql`, then `supabase/010_employment_history.sql`.
+1. **Database.** In **SQL Editor → New query**, paste all of `supabase/002_onboarding.sql` and click **Run**. Existing client users become **managers**. Then do the same with `supabase/003_agency_compliance.sql`, then `supabase/004_training.sql`. Run them in that order, each once. Optionally run `supabase/005_training_library.sql` afterwards to add the starter training library (created inactive for review). Then run `supabase/006_positions_drug_screening.sql`, then `supabase/007_health_screening.sql`, then `supabase/008_rubella.sql`, then `supabase/009_background_checks.sql`, then `supabase/010_employment_history.sql`, then `supabase/011_orientation.sql`.
 
 **This repository is public.** Keep client-specific data (job descriptions, addresses, codes) out of it: load it through the portal, or run a private SQL file in Supabase without committing it.
 2. **Create-login function** (required for the **Users** page).

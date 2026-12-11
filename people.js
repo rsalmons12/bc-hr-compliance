@@ -154,6 +154,7 @@ async function employeeDetail(view, id) {
   ]);
   const agency = state.companies.find((c) => c.id === p.company_id) || {};
   const verifiers = await actorNames(jobs.map((j) => j.verified_by));
+  const orientation = await loadOrientation(p.company_id, p.id);
   const e = file || {};
   const dl = (pairs) => `<dl class="meta">${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="muted">—</span>'}</dd>`).join('')}</dl>`;
   const address = [e.address_line1, e.address_line2, [e.city, e.state, e.zip].filter(Boolean).join(', ')].filter(Boolean).join('\n');
@@ -184,6 +185,7 @@ async function employeeDetail(view, id) {
     ${drugSectionHtml(jobAndScreening)}
     ${healthSectionHtml(healthRows)}
     ${employmentSectionHtml(file, jobs, verifiers)}
+    ${orientationSectionHtml(orientation)}
 
     <div class="grid2">
       <section class="card">
@@ -277,6 +279,7 @@ async function employeeDetail(view, id) {
   bindPositionAndScreening(view, p, file, jobAndScreening);
   bindHealthSection(view, p, healthRows);
   bindEmploymentSection(view, p, file, jobs);
+  bindOrientationSection(view, p);
 
   on(view, '[data-tcert]', 'click', (ev) => {
     const t = outsideTraining.find((x) => x.id === ev.currentTarget.dataset.tcert);
@@ -292,6 +295,10 @@ async function employeeDetail(view, id) {
       return;
     }
     // Drug screening is mandatory: a negative result must be on file before approval.
+    if (action === 'approved' && !orientationComplete(orientation)) {
+      toast('The employee must sign their orientation and a trainer must countersign before approving onboarding.', 'error');
+      return;
+    }
     if (action === 'approved' && !workVerified(file, jobs)) {
       toast('Upload the resume and record a verification outcome for every previous employer before approving onboarding.', 'error');
       return;

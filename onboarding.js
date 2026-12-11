@@ -55,6 +55,7 @@ const ALL_STEPS = [
   { id: 'deposit', label: 'Direct deposit & SSN' },
   { id: 'background', label: 'Background check' },
   { id: 'health', label: 'TB, measles & rubella' },
+  { id: 'orientation', label: 'Orientation' },
   { id: 'sign', label: 'Sign documents' },
   { id: 'review', label: 'Review & submit' },
 ];
@@ -90,11 +91,12 @@ async function loadOnboarding() {
     q(sb.from('background_checks').select('*').eq('user_id', uid).order('created_at', { ascending: false })),
     q(sb.from('employment_history').select('*').eq('user_id', uid).order('start_date', { ascending: false })),
   ]);
+  const orientation = await loadOrientation(c, uid);
   const position = emp?.position_id
     ? await q(sb.from('positions').select('*').eq('id', emp.position_id).maybeSingle())
     : null;
   state.emp = emp;
-  return { emp, creds, sensitive: sensitive[0] || null, docs, sigs, policies, acks, position, positionAcks, screens, health, background, work };
+  return { emp, creds, sensitive: sensitive[0] || null, docs, sigs, policies, acks, position, positionAcks, screens, health, background, work, orientation };
 }
 
 function stepStatus(d) {
@@ -106,6 +108,7 @@ function stepStatus(d) {
     job: !!(d.position && d.positionAcks.some((a) => a.position_id === d.position.id)),
     background: d.background.some((b) => b.appointment_date || b.result !== 'pending'),
     work: workStepDone(d.emp, d.work),
+    orientation: orientationDone(d.orientation),
     health: healthStepDone(d.health),
     education: !!e.education_level,
     credentials: d.creds.some((c) => c.kind !== 'degree'),
@@ -479,6 +482,7 @@ STEP_VIEWS.review = (el, d, st) => {
         ${row('job', 'Job description', st.job ? `Signed: ${esc(d.position.title)}` : d.position ? 'Not signed yet' : 'Position not assigned yet')}
         ${row('deposit', 'Direct deposit & SSN', e.bank_on_file && e.ssn_on_file ? 'On file' : 'Missing')}
         ${row('work', 'Resume & work history', st.work ? `Resume uploaded, ${d.work.length} employer${d.work.length === 1 ? '' : 's'} listed` : 'Not done yet')}
+        ${row('orientation', 'Orientation', st.orientation ? 'Signed' : `${d.orientation.completions.length} of ${d.orientation.topics.length} topics covered`)}
         ${row('background', 'Background check', st.background ? 'Scheduled' : 'Not scheduled yet')}
         ${row('health', 'TB, measles & rubella', st.health ? 'Booked or uploaded' : 'Not done yet')}
         ${row('sign', 'Documents & policies', st.sign ? 'All signed' : `${st.unsignedDocs.length + st.unackedPolicies.length} still to sign`)}
