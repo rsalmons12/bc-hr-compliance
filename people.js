@@ -488,7 +488,7 @@ function loginMessage({ full_name, email, password }) {
 
 Your BC HR & Compliance portal account is ready.
 
-Sign in at: https://bchrfiles.com
+Sign in at: ${location.origin}
 Email: ${email}
 Temporary password: ${password}
 
